@@ -86,11 +86,11 @@
       ["white", "kod kelmayapti, ilovaga kira olmayman", "Google Play"],
       ["tg", "Кодни 5 марта сўрадим, келмади", "Telegram"],
       ["dark", "код не приходит уже второй день", "Call-markaz"]] },
-    { tab: "O‘tkazma", name: "pul yechildi, o‘tkazma bormadi", count: 312, score: 87, msgs: [
+    { tab: "O‘tkazma", name: "Pul yechildi, o‘tkazma bormadi", count: 312, score: 87, msgs: [
       ["white", "pul yechildi lekin o‘tkazma bormadi", "App Store"],
       ["tg", "Пул ечилди, лекин бормади", "Telegram"],
       ["dark", "деньги списали, перевод не дошёл", "Markaziy bank"]] },
-    { tab: "Operator", name: "operator javob bermaydi", count: 188, score: 61, msgs: [
+    { tab: "Operator", name: "Operator javob bermaydi", count: 188, score: 61, msgs: [
       ["white", "operatorni 40 daqiqa kutdim", "Google Play"],
       ["tg", "Операторга ўтолмадим, алоқа узилди", "Telegram"],
       ["dark", "до оператора не дозвониться", "Call-markaz"]] }
