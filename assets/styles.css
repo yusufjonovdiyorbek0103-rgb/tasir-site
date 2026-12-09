@@ -33,7 +33,11 @@ p{margin:0}
 .links{display:flex;gap:28px;font-size:15px}
 .links a{text-decoration:none;opacity:.85;transition:opacity .2s}
 .links a:hover{opacity:1;color:var(--green)}
-.cta{margin-left:auto}
+.cta{margin-left:0}
+.langs{margin-left:auto;display:flex;border:1px solid var(--line);border-radius:999px;padding:3px}
+.langs button{font:500 13px/1 Inter,sans-serif;color:var(--mute);background:transparent;border:0;border-radius:999px;min-width:40px;height:34px;cursor:pointer;transition:background .2s,color .2s}
+.langs button:hover{color:#fff}
+.langs button[aria-pressed=true]{background:#fff;color:#000}
 .burger{display:none;width:44px;height:44px;border:1px solid var(--line);border-radius:50%;background:transparent;cursor:pointer;flex-direction:column;align-items:center;justify-content:center;gap:6px}
 .burger span{width:18px;height:2px;background:#fff;transition:transform .25s}
 .burger[aria-expanded=true] span:first-child{transform:translateY(4px) rotate(45deg)}
@@ -206,7 +210,6 @@ p{margin:0}
   .links a{padding:14px 16px;font-size:17px}
   .links.open{opacity:1;pointer-events:auto;transform:none}
   .burger{display:flex}
-  .cta{margin-left:auto}
   .floats{display:none}
   .mfloats{display:flex}
   .hero{min-height:auto;padding-top:56px}
@@ -220,7 +223,8 @@ p{margin:0}
 }
 @media (max-width:600px){
   .cta{display:none}
-  .burger{margin-left:auto}
+  .nav{gap:12px}
+  .langs button{min-width:36px}
   .big{padding:28px 20px}
   .card{padding:26px 22px}
   .board{padding:18px 16px 12px}

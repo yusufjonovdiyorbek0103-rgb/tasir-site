@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tasir: qaysi shikoyat bankingiz reytingini tushiryapti?</title>
-<meta name="description" content="Tasir ilova, Telegram va call-markazdagi minglab mijoz xabarlarini o‘qiydi va bankingizga eng katta zarar keltirayotgan muammolarni ko‘rsatadi.">
+<meta name="description" content="Tasir ilova, Telegram va call-markazga kelgan minglab shikoyatlarni o‘qib, bankka eng ko‘p zarar keltirayotgan muammolarni aniqlaydi.">
 <meta property="og:title" content="Tasir: banklar uchun shikoyatlar tahlili">
 <meta property="og:description" content="Qaysi shikoyat bankingiz reytingini tushiryapti? Tasir eng zararli muammolarni ko‘rsatadi.">
 <meta property="og:type" content="website">
@@ -13,23 +13,26 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600&family=Inter:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/styles.css?v=4">
+<link rel="stylesheet" href="assets/styles.css?v=5">
 </head>
 <body>
 
 <header class="nav" id="nav">
-  <a class="logo" href="#top" aria-label="Tasir, bosh sahifa">
+  <a class="logo" href="#top" data-i18n-aria="nav.home" aria-label="Tasir, bosh sahifa">
     <span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>Tasir
   </a>
-  <nav class="links" id="links" aria-label="Asosiy menyu">
-    <a href="#muammo">Muammo</a>
-    <a href="#qanday">Qanday ishlaydi</a>
-    <a href="#panel">Namuna</a>
-    <a href="#savollar">Savollar</a>
-    <a href="#boglanish">Bog‘lanish</a>
+  <nav class="links" id="links" aria-label="Menu">
+    <a href="#muammo" data-i18n="nav.problem">Muammo</a>
+    <a href="#qanday" data-i18n="nav.how">Qanday ishlaydi</a>
+    <a href="#panel" data-i18n="nav.demo">Namuna</a>
+    <a href="#savollar" data-i18n="nav.faq">Savollar</a>
+    <a href="#boglanish" data-i18n="nav.contact">Bog‘lanish</a>
   </nav>
-  <a class="pill white sm cta" href="#boglanish">Bepul tekshiruv</a>
-  <button class="burger" id="burger" aria-label="Menyuni ochish" aria-expanded="false" aria-controls="links"><span></span><span></span></button>
+  <div class="langs" id="langs" role="group" data-i18n-aria="lang" aria-label="Til">
+    <button data-lang="uz" aria-pressed="true">UZ</button><button data-lang="ru" aria-pressed="false">RU</button><button data-lang="en" aria-pressed="false">EN</button>
+  </div>
+  <a class="pill white sm cta" href="#boglanish" data-i18n="nav.cta">Bepul tekshiruv</a>
+  <button class="burger" id="burger" data-i18n-aria="nav.open" aria-label="Menyuni ochish" aria-expanded="false" aria-controls="links"><span></span><span></span></button>
 </header>
 
 <main>
@@ -38,134 +41,134 @@
     <div class="fc white f1" data-d="18"><small>Google Play · ★☆☆☆☆</small>Pul yechildi, o‘tkazma bormadi. 3 kundan beri javob yo‘q.</div>
     <div class="fc tg f2" data-d="10"><small>Telegram</small>Кодни 5 марта сўрадим, келмади</div>
     <div class="fc dark f3" data-d="14"><small>App Store · ★☆☆☆☆</small>Деньги списали, перевод не дошёл</div>
-    <div class="fc dark f4" data-d="12"><small>Call-markaz</small>Operatorni 40 daqiqa kutdim, aloqa uzildi</div>
-    <div class="fc green f5" data-d="22"><small>Eng katta zarar</small><span class="row"><b>Pul qaytmayapti</b><em>87</em></span><span class="bar"><i style="width:87%"></i></span></div>
-    <div class="fc white f6" data-d="16"><small>Markaziy bankka murojaat</small>Kartadagi pul 5 kundan beri qaytarilmadi</div>
+    <div class="fc dark f4" data-d="12"><small data-i18n="ch.cc">Call-markaz</small>Operatorni 40 daqiqa kutdim, aloqa uzildi</div>
+    <div class="fc green f5" data-d="22"><small data-i18n="card.top">Eng zararli muammo</small><span class="row"><b data-i18n="card.issue">Pul qaytarilmayapti</b><em>87</em></span><span class="bar"><i style="width:87%"></i></span></div>
+    <div class="fc white f6" data-d="16"><small data-i18n="card.mb">Markaziy bankka murojaat</small>Kartadagi pul 5 kundan beri qaytarilmadi</div>
   </div>
   <div class="hero-in">
-    <h1>Qaysi shikoyat bankingiz reytingini tushiryapti?</h1>
-    <p class="sub">Tasir banklar uchun xizmat. U mijozlarning ilova, Telegram va call-markazdagi minglab shikoyatlarini o‘qiydi va qaysi muammo bankka eng ko‘p zarar berayotganini ko‘rsatadi.</p>
+    <h1 data-i18n="hero.h1">Qaysi shikoyat bankingiz reytingini tushiryapti?</h1>
+    <p class="sub" data-i18n="hero.sub">Tasir banklar uchun yaratilgan xizmat.</p>
     <div class="acts">
-      <a class="pill white" href="#boglanish">Bankim uchun tekshirish</a>
-      <a class="pill ghost" href="#qanday">Qanday ishlaydi</a>
+      <a class="pill white" href="#boglanish" data-i18n="hero.cta">Bankimni tekshirish</a>
+      <a class="pill ghost" href="#qanday" data-i18n="hero.how">Qanday ishlaydi?</a>
     </div>
-    <p class="micro">Birinchi tekshiruv bepul. Hech narsa ulash shart emas.</p>
+    <p class="micro" data-i18n="hero.micro">Birinchi tekshiruv bepul, hech narsa ulash shart emas.</p>
     <div class="mfloats" aria-hidden="true">
       <div class="fc tg"><small>Telegram</small>Кодни 5 марта сўрадим, келмади</div>
       <div class="fc dark"><small>App Store · ★☆☆☆☆</small>Деньги списали, перевод не дошёл</div>
-      <div class="fc green"><span class="row"><span><small>Eng katta zarar</small><b>Pul qaytmayapti</b></span><em>87</em></span></div>
+      <div class="fc green"><span class="row"><span><small data-i18n="card.top">Eng zararli muammo</small><b data-i18n="card.issue">Pul qaytarilmayapti</b></span><em>87</em></span></div>
     </div>
   </div>
-  <p class="note hero-note">Rasmdagi xabarlar namuna</p>
+  <p class="note hero-note" data-i18n="hero.note">Rasmdagi xabarlar namuna sifatida berilgan</p>
 </section>
 
 <section class="channels">
-  <p class="muted">Tasir shikoyatlarni shu joylardan yig‘adi</p>
-  <div class="srcs"><span>Google Play sharhlari</span><span>App Store sharhlari</span><span>Telegram</span><span>Call-markaz yozuvlari</span><span>Markaziy bankka murojaatlar</span></div>
+  <p class="muted" data-i18n="src.label">Tasir shikoyatlarni quyidagi manbalardan yig‘adi</p>
+  <div class="srcs"><span data-i18n="src.gp">Google Play sharhlari</span><span data-i18n="src.as">App Store sharhlari</span><span data-i18n="src.tg">Telegram</span><span data-i18n="src.cc">Call-markaz yozuvlari</span><span data-i18n="src.mb">Markaziy bankka murojaatlar</span></div>
 </section>
 
 <section class="wrap" id="muammo">
-  <h2 class="reveal">Shikoyatlar ko‘p. Qaysi biri muhimligini esa hech kim bilmaydi.</h2>
-  <p class="muted intro">Mijozlar har kuni ilovada, Telegram’da va call-markazda yozadi. Hammasini o‘qishga vaqt yetmaydi, eng xavfli muammo esa ko‘p yozilganlar orasida yo‘qolib ketadi. Mijoz esa indamay boshqa bankka o‘tadi.</p>
+  <h2 class="reveal" data-i18n="p.h2">Shikoyatlar ko‘p, lekin qaysi biri muhimligini hech kim bilmaydi</h2>
+  <p class="muted intro" data-i18n="p.intro"></p>
   <div class="grid3">
-    <article class="card reveal"><div class="stat"><span data-count="430000">430 000</span>+</div><p>sharh bitta yirik o‘zbek ilovasining Google Play sahifasida. Bunchasini qo‘lda o‘qib bo‘lmaydi.</p></article>
-    <article class="card reveal"><div class="stat">5–25×</div><p>Yangi mijoz jalb qilish mavjud mijozni saqlab qolishdan shuncha barobar qimmat.</p></article>
-    <article class="card pink reveal"><div class="stat">25–95%</div><p>Mijozlarni saqlab qolish atigi 5 foizga yaxshilansa, foyda shuncha o‘sishi mumkin.</p></article>
+    <article class="card reveal"><div class="stat"><span data-count="430000">430 000</span>+</div><p data-i18n="p.c1"></p></article>
+    <article class="card reveal"><div class="stat">5–25×</div><p data-i18n="p.c2"></p></article>
+    <article class="card pink reveal"><div class="stat">25–95%</div><p data-i18n="p.c3"></p></article>
   </div>
-  <p class="note">Manbalar: Uzum Market ilovasining Google Play sahifasi; <a href="https://hbr.org/2014/10/the-value-of-keeping-the-right-customers" target="_blank" rel="noopener">Harvard Business Review</a>, Bain &amp; Company tadqiqoti asosida</p>
+  <p class="note" data-i18n="p.src"></p>
 </section>
 
 <section class="wrap">
   <div class="big card split reveal">
     <div>
-      <h2 class="h48">Ko‘p yozilgan muammo eng xavflisi emas</h2>
-      <p class="muted lead">Tadqiqotimizda Duolingo ilovasining 42 537 ta sharhini tahlil qildik. Shikoyatlarning atigi 3 foizi bahoni o‘rtacha 1,26 yulduzga tushirgan. Ko‘p yozilganini sanaydigan hisobotda bu muammo oxirida qolib ketadi.</p>
-      <p class="muted lead">Ro‘yxatlarda bitta bankning 5 ta muammosi ikki xil tartibda turibdi. «Ko‘p yozilgani»da eng ko‘p yozilgan muammo birinchi o‘rinda, «Eng zararlisi»da esa bankka eng ko‘p zarar bergani.</p>
+      <h2 class="h48" data-i18n="i.h2"></h2>
+      <p class="muted lead" data-i18n="i.p1"></p>
+      <p class="muted lead" data-i18n="i.p2"></p>
     </div>
     <div>
       <div class="rank" id="rank">
-        <div><p class="muted sm">Ko‘p yozilgani</p><ol id="byCount"></ol></div>
-        <div><p class="muted sm">Eng zararlisi</p><ol id="byImpact"></ol></div>
+        <div><p class="muted sm" data-i18n="i.byCount"></p><ol id="byCount"></ol></div>
+        <div><p class="muted sm" data-i18n="i.byImpact"></p><ol id="byImpact"></ol></div>
       </div>
-      <p class="note">Namuna ro‘yxat. Muammoni bosing yoki ustiga olib boring: ikkala ro‘yxatda qayerda turgani yonadi.</p>
+      <p class="note" data-i18n="i.note"></p>
     </div>
   </div>
 </section>
 
 <section class="wrap" id="qanday">
   <div class="head">
-    <div><h2>Qanday ishlaydi</h2><p class="muted">Bitta misolda ko‘ring. Yuqoridagi tugmalar bilan misolni almashtiring.</p></div>
-    <div class="tabs" role="tablist" aria-label="Misollar" id="exTabs"></div>
+    <div><h2 data-i18n="h.h2"></h2><p class="muted" data-i18n="h.p"></p></div>
+    <div class="tabs" role="tablist" id="exTabs"></div>
   </div>
   <div class="flow" id="flow">
     <div class="card step">
-      <p class="muted sm">1. Mijozlar turli joyda, turli tilda yozadi</p>
+      <p class="muted sm" data-i18n="h.s1"></p>
       <div class="msgs" id="exMsgs"></div>
     </div>
     <div class="arr" aria-hidden="true">→</div>
     <div class="card step">
-      <p class="muted sm">2. Tasir ularni bitta muammoga yig‘adi</p>
-      <h3>Uchalasi bitta muammo: «<span id="exName"></span>»</h3>
-      <p class="muted">Lotin, kirill yoki rus tilida yozilganining farqi yo‘q. Tasir bir xil shikoyatlarni bitta guruhga yig‘adi.</p>
-      <div class="num"><span id="exCount"></span> <small>ta xabar</small></div>
+      <p class="muted sm" data-i18n="h.s2"></p>
+      <h3><span data-i18n="h.s2h"></span> «<span id="exName"></span>»</h3>
+      <p class="muted" data-i18n="h.s2p"></p>
+      <div class="num"><span id="exCount"></span> <small data-i18n="h.msgs"></small></div>
     </div>
     <div class="arr" aria-hidden="true">→</div>
     <div class="card step green">
-      <p class="sm">3. Siz zararni ko‘rasiz</p>
-      <h3>Bu muammo bankka qanchalik zarar berayapti?</h3>
-      <div class="score"><b id="exScore"></b><span>/ 100 zarar bahosi</span></div>
+      <p class="sm" data-i18n="h.s3"></p>
+      <h3 data-i18n="h.s3h"></h3>
+      <div class="score"><b id="exScore"></b><span data-i18n="h.score"></span></div>
       <span class="bar dark"><i id="exBar"></i></span>
-      <p>Baho 0 dan 100 gacha. U uch narsaga qaraydi: mijozlar bu shikoyat bilan qancha past baho qo‘ygani, boshqalar uni qancha qo‘llagani va shikoyat qanchalik tez ko‘payayotgani. Baho qancha yuqori bo‘lsa, muammo shuncha shoshilinch.</p>
+      <p data-i18n="h.s3p"></p>
     </div>
   </div>
-  <p class="note">Raqamlar namuna</p>
+  <p class="note" data-i18n="h.note"></p>
 </section>
 
 <section class="wrap" id="panel">
   <div class="head">
-    <div><h2>Birinchi nimani tuzatish kerak?</h2><p class="muted">Bank xodimi Tasir’ni ochganda shuni ko‘radi: muammolar zarar bahosi bo‘yicha tartiblangan, eng shoshilinchi birinchi qatorda.</p></div>
-    <span class="tag">Namuna ma’lumot</span>
+    <div><h2 data-i18n="d.h2"></h2><p class="muted" data-i18n="d.p"></p></div>
+    <span class="tag" data-i18n="d.tag"></span>
   </div>
   <div class="board">
     <div class="bhead">
-      <strong>Eng zararli muammolar</strong>
-      <div class="tabs light" role="tablist" aria-label="Davr" id="periods">
-        <button role="tab" aria-selected="true" data-p="week">Bu hafta</button>
-        <button role="tab" aria-selected="false" data-p="month">Bu oy</button>
-        <button role="tab" aria-selected="false" data-p="quarter">Chorak</button>
+      <strong data-i18n="d.title"></strong>
+      <div class="tabs light" role="tablist" id="periods">
+        <button role="tab" aria-selected="true" data-p="week" data-i18n="d.week"></button>
+        <button role="tab" aria-selected="false" data-p="month" data-i18n="d.month"></button>
+        <button role="tab" aria-selected="false" data-p="quarter" data-i18n="d.quarter"></button>
       </div>
     </div>
-    <div class="trow th"><span></span><span>Muammo</span><span class="tc">Xabarlar</span><span>Zarar bahosi</span></div>
+    <div class="trow th"><span></span><span data-i18n="d.col1"></span><span class="tc" data-i18n="d.col2"></span><span data-i18n="d.col3"></span></div>
     <div id="rows"></div>
-    <p class="bnote">Qatorni bosing: mijozlar aynan nima yozgani va shikoyat qayerdan kelayotgani ochiladi.</p>
+    <p class="bnote" data-i18n="d.note"></p>
   </div>
 </section>
 
 <section class="wrap faqwrap" id="savollar">
-  <div><h2>Ko‘p beriladigan savollar</h2><p class="muted intro">Javob topmadingizmi? Pastdagi forma orqali yozing.</p></div>
+  <div><h2 data-i18n="f.h2"></h2><p class="muted intro" data-i18n="f.p"></p></div>
   <div class="faq">
-    <details><summary>Tasir kim uchun?</summary><p>Banklar va to‘lov xizmatlari uchun: mijozlar bilan ishlash bo‘limi, murojaatlar bo‘limi va ilova jamoasi uchun. Bu oddiy mijozlar shikoyat yozadigan joy emas.</p></details>
-    <details><summary>Boshlash uchun bankdan nima kerak?</summary><p>Hech narsa. Birinchi tekshiruvni ilovangizning ochiq sharhlari asosida qilamiz. Keyin xohlasangiz, Telegram va call-markaz ma’lumotlarini ham ulash mumkin.</p></details>
-    <details><summary>Oddiy sharh tahlilidan farqi nima?</summary><p>Oddiy vositalar shikoyatlarni sanaydi. Tasir esa har bir muammo bankka qancha zarar berayotganini o‘lchaydi. U lotin, kirill va rus tilida aralash yozilgan xabarlarni ham tushunadi.</p></details>
-    <details><summary>Mijozlarning shaxsiy ma’lumotlari-chi?</summary><p>Bepul tekshiruv faqat hamma ko‘ra oladigan ochiq sharhlar bilan ishlaydi. Bankning ichki ma’lumotlari ulanadigan bo‘lsa, ishlash tartibi bank bilan alohida kelishiladi.</p></details>
-    <details><summary>Narxi qancha?</summary><p>Birinchi tekshiruv bepul. Keyingi narx bank hajmiga va ulanadigan kanallarga qarab kelishiladi.</p></details>
+    <details><summary data-i18n="f.q1"></summary><p data-i18n="f.a1"></p></details>
+    <details><summary data-i18n="f.q2"></summary><p data-i18n="f.a2"></p></details>
+    <details><summary data-i18n="f.q3"></summary><p data-i18n="f.a3"></p></details>
+    <details><summary data-i18n="f.q4"></summary><p data-i18n="f.a4"></p></details>
+    <details><summary data-i18n="f.q5"></summary><p data-i18n="f.a5"></p></details>
   </div>
 </section>
 
 <section class="wrap" id="boglanish">
   <div class="big card green split cta-card">
     <div>
-      <h2 class="h52">Bankingizni bepul tekshirib beramiz</h2>
-      <p class="lead">Bankingiz ilovasining Google Play va App Store’dagi ochiq sharhlarini o‘qib chiqamiz. Keyin bankka eng ko‘p zarar berayotgan 5 ta muammoni bir sahifada yuboramiz. Sizdan hech qanday ma’lumot yoki ulanish talab qilinmaydi.</p>
+      <h2 class="h52" data-i18n="c.h2"></h2>
+      <p class="lead" data-i18n="c.p"></p>
     </div>
     <form class="form" id="form" novalidate>
-      <label for="fName">Ism</label>
-      <input id="fName" name="name" type="text" placeholder="Ismingiz" autocomplete="name" required>
-      <label for="fBank">Bank</label>
-      <input id="fBank" name="bank" type="text" placeholder="Bank nomi" autocomplete="organization" required>
-      <label for="fContact">Telefon yoki Telegram</label>
+      <label for="fName" data-i18n="c.name"></label>
+      <input id="fName" name="name" type="text" data-i18n-ph="c.namePh" autocomplete="name" required>
+      <label for="fBank" data-i18n="c.bank"></label>
+      <input id="fBank" name="bank" type="text" data-i18n-ph="c.bankPh" autocomplete="organization" required>
+      <label for="fContact" data-i18n="c.contact"></label>
       <input id="fContact" name="contact" type="text" placeholder="+998 ..." autocomplete="tel" required>
-      <button class="pill white full" type="submit" id="fBtn">Bepul tekshiruv so‘rash</button>
+      <button class="pill white full" type="submit" id="fBtn" data-i18n="c.btn"></button>
       <p class="fmsg" id="fMsg" role="status" aria-live="polite"></p>
     </form>
   </div>
@@ -173,11 +176,12 @@
 </main>
 
 <footer class="foot">
-  <div><span class="logo sm"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>Tasir</span><p>Banklar uchun shikoyatlar tahlili. Toshkent</p><p class="cust">Bank mijozimisiz va shikoyatingiz bormi? Uni bankingizga yoki Markaziy bankka yuboring. Tasir shikoyatlarni qabul qilmaydi.</p></div>
+  <div><span class="logo sm"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>Tasir</span><p data-i18n="ft.tag"></p><p class="cust" data-i18n="ft.cust"></p></div>
   <div class="contacts" id="contacts"></div>
 </footer>
 
-<script src="assets/config.js?v=4"></script>
-<script src="assets/main.js?v=4"></script>
+<script src="assets/config.js?v=5"></script>
+<script src="assets/i18n.js?v=5"></script>
+<script src="assets/main.js?v=5"></script>
 </body>
 </html>

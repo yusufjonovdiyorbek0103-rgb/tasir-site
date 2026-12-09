@@ -7,6 +7,7 @@ Tasir: banklar uchun shikoyatlar tahlili. Statik landing sahifa (HTML, CSS, JS),
 - `assets/styles.css` — dizayn
 - `assets/main.js` — interaktiv qismlar (menyu, misollar, panel, forma)
 - `assets/config.js` — kontaktlar va forma manzili
+- `assets/i18n.js` — barcha matnlar: o‘zbek, rus va ingliz tillarida. Til `?lang=ru` yoki `?lang=en` orqali ham ochiladi.
 
 ## Kontakt va formani ulash
 `assets/config.js` faylida `telegram`, `phone`, `email` va `formEndpoint` (masalan, Formspree) maydonlarini to‘ldiring.
