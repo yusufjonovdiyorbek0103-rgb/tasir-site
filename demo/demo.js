@@ -1,0 +1,286 @@
+(function () {
+  "use strict";
+  var D = window.TASIR_DEMO, I18N = window.TASIR_DEMO_I18N;
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+  var LANGS = ["uz", "ru", "en"];
+  var store = function (k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } };
+
+  var S = { lang: "uz", period: "week", sort: "harm", cat: "all", q: "", route: "home", open: null };
+  var saved = store("tasir-demo") || {};
+  D.issues.forEach(function (i) { if (saved[i.id]) { i.status = saved[i.id].status || i.status; i.team = saved[i.id].team || i.team; } });
+  var persist = function () { var o = {}; D.issues.forEach(function (i) { o[i.id] = { status: i.status, team: i.team }; }); store("tasir-demo", o); };
+
+  var t = function (k, vars) {
+    var v = k.split(".").reduce(function (o, p) { return o && o[p]; }, I18N[S.lang]);
+    if (v === undefined) v = k;
+    if (vars) Object.keys(vars).forEach(function (n) { v = v.replace("{" + n + "}", vars[n]); });
+    return v;
+  };
+  var fmt = function (n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, S.lang === "en" ? "," : " "); };
+  var dec = function (n) { return S.lang === "en" ? n.toFixed(1) : n.toFixed(1).replace(".", ","); };
+  var MULT = { week: 1, month: 4.1, quarter: 12.3 }, GMULT = { week: 1, month: 0.7, quarter: 0.5 };
+  var cnt = function (i) { return Math.round(i.count * MULT[S.period]); };
+  var gro = function (i) { return Math.round(i.growth * GMULT[S.period]); };
+  var sign = function (g) { return (g > 0 ? "+" : g < 0 ? "−" : "") + Math.abs(g) + "%"; };
+  var lv = function (s) { return s >= 60 ? "hi" : s >= 35 ? "mid" : "lo"; };
+  var title = function (i) { return i.t[S.lang]; };
+  var byHarm = function () { return D.issues.slice().sort(function (a, b) { return b.score - a.score; }); };
+  var byId = function (id) { return D.issues.filter(function (i) { return i.id === id; })[0]; };
+
+  var ICO = {
+    bolt: '<svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>',
+    info: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>',
+    search: '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>',
+    x: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+    up: '<svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg>',
+    down: '<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>',
+    warn: '<svg viewBox="0 0 24 24"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg>',
+    ok: '<svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>',
+    arrow: '<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'
+  };
+
+  /* ---------- small parts ---------- */
+  var sbar = function (s) { return '<span class="sbar"><span class="tr"><span class="fi lv-' + lv(s) + '" style="width:' + s + '%"></span></span><b>' + s + '</b></span>'; };
+  var pill = function (st) { return '<span class="pill st-' + st + '">' + esc(t("st." + st)) + "</span>"; };
+  var row = function (i, n, compact) {
+    var g = gro(i);
+    return '<button class="irow" data-open="' + i.id + '">' +
+      '<span class="n">' + n + "</span>" +
+      '<span><span class="t">' + esc(title(i)) + '</span><span class="c">' + esc(t("cat." + i.cat)) + " · " + fmt(cnt(i)) + " " + esc(t("msgs")) + "</span></span>" +
+      (compact ? "" : '<span class="num ccol">' + fmt(cnt(i)) + '</span><span class="num gcol ' + (g > 10 ? "up" : g < 0 ? "down" : "") + '">' + sign(g) + "</span>") +
+      sbar(i.score) +
+      (compact ? "" : '<span class="stcol">' + pill(i.status) + "</span>") + "</button>";
+  };
+
+  /* ---------- charts (inline SVG) ---------- */
+  var tip = $("#tip");
+  var showTip = function (html, x, y) { tip.innerHTML = html; tip.hidden = false; tip.style.left = x + "px"; tip.style.top = y + "px"; };
+  var hideTip = function () { tip.hidden = true; };
+  // series: [{name, color, data:[...], dash:bool}], labels: x labels
+  var lineChart = function (series, labels, opt) {
+    opt = opt || {};
+    var W = 560, H = opt.h || 200, L = 36, R = opt.r || 16, T = 14, B = 26;
+    var all = []; series.forEach(function (s) { all = all.concat(s.data.filter(function (v) { return v != null; })); });
+    var lo = opt.min != null ? opt.min : 0, hi = Math.max.apply(null, all);
+    var step = opt.step || Math.pow(10, Math.floor(Math.log10(hi || 1)));
+    hi = Math.ceil(hi / step) * step; if (hi === lo) hi = lo + step;
+    var x = function (k) { return L + k * (W - L - R) / (labels.length - 1); };
+    var y = function (v) { return T + (H - T - B) * (1 - (v - lo) / (hi - lo)); };
+    var g = "", ticks = opt.step ? Math.round((hi - lo) / step) : 4;
+    for (var k = 0; k <= ticks; k++) {
+      var v = lo + (hi - lo) * k / ticks, yy = y(v);
+      g += '<line class="gl" x1="' + L + '" x2="' + (W - R) + '" y1="' + yy + '" y2="' + yy + '"/><text class="ax" x="' + (L - 8) + '" y="' + (yy + 4) + '" text-anchor="end">' + (opt.dec ? dec(v) : fmt(Math.round(v))) + "</text>";
+    }
+    labels.forEach(function (lb, k) { if (opt.every && k % opt.every && k !== labels.length - 1) return; g += '<text class="ax" x="' + x(k) + '" y="' + (H - 6) + '" text-anchor="' + (k === 0 ? "start" : k === labels.length - 1 ? "end" : "middle") + '">' + esc(lb) + "</text>"; });
+    series.forEach(function (s) {
+      var pts = s.data.map(function (v, k) { return v == null ? null : [x(k), y(v)]; }).filter(Boolean);
+      var d = pts.map(function (p, k) { return (k ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1); }).join("");
+      if (s.area) g += '<path d="' + d + "L" + pts[pts.length - 1][0] + " " + y(lo) + "L" + pts[0][0] + " " + y(lo) + 'Z" fill="' + s.color + '" opacity=".10" stroke="none"/>';
+      g += '<path d="' + d + '" stroke="' + s.color + '" stroke-width="2" fill="none"' + (s.dash ? ' stroke-dasharray="5 5"' : "") + "/>";
+      var lp = pts[pts.length - 1];
+      g += '<circle cx="' + lp[0] + '" cy="' + lp[1] + '" r="4.5" fill="' + s.color + '" stroke="#fff" stroke-width="2"/>';
+      if (s.label) g += '<text class="ax" x="' + (lp[0] + 8) + '" y="' + (lp[1] + 4) + '" style="fill:#111;font-weight:600">' + esc(s.label) + "</text>";
+    });
+    g += '<line class="cross" x1="0" x2="0" y1="' + T + '" y2="' + (H - B) + '" stroke="#111" stroke-width="1" opacity="0"/>';
+    labels.forEach(function (lb, k) {
+      var w = (W - L - R) / (labels.length - 1);
+      g += '<rect class="hit" data-k="' + k + '" x="' + (x(k) - w / 2) + '" y="0" width="' + w + '" height="' + H + '"/>';
+    });
+    var id = "c" + Math.random().toString(36).slice(2, 8);
+    setTimeout(function () {
+      var el = document.getElementById(id); if (!el) return;
+      var cross = el.querySelector(".cross");
+      el.addEventListener("mousemove", function (e) {
+        var r = e.target.closest(".hit"); if (!r) return;
+        var k = +r.dataset.k, xx = x(k);
+        cross.setAttribute("x1", xx); cross.setAttribute("x2", xx); cross.setAttribute("opacity", ".25");
+        var html = "<b>" + esc(labels[k]) + "</b>" + series.map(function (s) { return s.data[k] == null ? "" : "<br>" + (series.length > 1 ? esc(s.name) + ": " : "") + (opt.dec ? dec(s.data[k]) : fmt(s.data[k])); }).join("");
+        var bb = el.getBoundingClientRect();
+        var top = Math.min.apply(null, series.map(function (s) { return s.data[k] == null ? H : y(s.data[k]); }));
+        showTip(html, bb.left + xx * bb.width / W, bb.top + top * bb.height / H);
+      });
+      el.addEventListener("mouseleave", function () { cross.setAttribute("opacity", "0"); hideTip(); });
+    });
+    return '<div class="chart" id="' + id + '"><svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(opt.aria || "") + '">' + g + "</svg></div>";
+  };
+  var weekLabels = function () { var a = []; for (var k = 7; k >= 0; k--) a.push(k ? t("det.wkAgo", { n: k }) : t("det.thisWk")); return a; };
+  var hbars = function (obj) {
+    var keys = Object.keys(obj).filter(function (k) { return obj[k] > 0; }).sort(function (a, b) { return obj[b] - obj[a]; });
+    var mx = Math.max.apply(null, keys.map(function (k) { return obj[k]; }));
+    return '<div class="hbars">' + keys.map(function (k) { return '<div class="hb"><span>' + esc(t("ch." + k)) + '</span><span class="tr"><span class="fi" style="width:' + (obj[k] / mx * 100) + '%"></span></span><b>' + obj[k] + "%</b></div>"; }).join("") + "</div>";
+  };
+
+  /* ---------- views ---------- */
+  var V = {};
+  V.home = function () {
+    var list = byHarm(), urgent = list.filter(function (i) { return i.score >= 60; });
+    var spike = D.issues.slice().sort(function (a, b) { return b.growth - a.growth; })[0];
+    var total = D.issues.reduce(function (s, i) { return s + cnt(i); }, 0);
+    var freq = D.issues.slice().sort(function (a, b) { return b.count - a.count; })[0], top = list[0];
+    return '<div class="ph"><div><h1>' + esc(t("home.h")) + '</h1><p class="muted">' + esc(t("home.sub", { n: urgent.length })) + "</p></div></div>" +
+      '<div class="alert"><span class="ico">' + ICO.bolt + "</span><div><b>" + esc(t("alert.tag")) + "</b><p>" + esc(t("alert.body", { t: title(spike), g: sign(spike.growth), v: spike.ver })) + '</p></div><button class="btn" data-open="' + spike.id + '">' + esc(t("alert.open")) + "</button></div>" +
+      '<div class="grid kpis">' +
+        kpi(t("kpi.msgs"), fmt(total), '<span class="up">+12%</span> ' + esc(t("kpi.vs"))) +
+        kpi(t("kpi.urgent"), urgent.length, esc(t("kpi.urgentNote"))) +
+        kpi(t("kpi.rating"), dec(D.rating.now) + " ★", '<span class="up">−' + dec(D.rating.prev - D.rating.now) + "</span> " + esc(t("kpi.vs"))) +
+        kpi(t("kpi.cbu"), dec(D.cbu.bank[5]), esc(t("kpi.cbuNote", { m: dec(D.cbu.market[5]) }))) +
+      "</div>" +
+      '<div class="grid two"><div class="card"><div class="ph" style="margin-bottom:6px"><h2 style="margin:0">' + esc(t("top.h")) + '</h2><a class="btn ghost" href="#issues">' + esc(t("top.all")) + " " + ICO.arrow.replace("<svg", '<svg width="16" height="16"') + "</a></div>" +
+        '<div class="list compact">' + list.slice(0, 5).map(function (i, k) { return row(i, k + 1, true); }).join("") + "</div>" +
+        '<div class="explain">' + ICO.info + "<span>" + esc(t("explain")) + "</span></div></div>" +
+        '<div class="card insight"><h2>' + esc(t("insight.h")) + "</h2><p>" + esc(t("insight.body", { a: title(freq), b: title(top), x: dec(freq.count / top.count) })) + "</p>" +
+        '<div class="cmp">' + [top, freq].map(function (i) {
+          return "<div><span>" + esc(title(i)) + "</span><span>" + fmt(cnt(i)) + " " + esc(t("msgs")) + '</span><i><span style="width:' + (i.count / freq.count * 100) + '%;background:#8a8a8a"></span></i><span>' + esc(t("score")) + "</span><span><b>" + i.score + '</b></span><i><span class="lv-' + lv(i.score) + '" style="width:' + i.score + '%"></span></i></div>';
+        }).join("") + "</div></div></div>";
+  };
+  var kpi = function (l, v, d) { return '<div class="card kpi"><div class="l">' + esc(l) + '</div><div class="v">' + v + '</div><div class="d">' + d + "</div></div>"; };
+
+  V.issues = function () {
+    var cats = ["all"].concat(D.issues.map(function (i) { return i.cat; }).filter(function (c, k, a) { return a.indexOf(c) === k; }));
+    return '<div class="ph"><div><h1>' + esc(t("iss.h")) + '</h1><p class="muted">' + esc(t("iss.sub")) + "</p></div></div>" +
+      '<div class="filters"><label class="search">' + ICO.search + '<input id="q" type="search" placeholder="' + esc(t("iss.search")) + '" value="' + esc(S.q) + '" aria-label="' + esc(t("iss.search")) + '"></label>' +
+      '<div class="chips">' + cats.map(function (c) { return '<button class="chip" data-cat="' + c + '" aria-pressed="' + (S.cat === c) + '">' + esc(c === "all" ? t("iss.all") : t("cat." + c)) + "</button>"; }).join("") + "</div>" +
+      '<div class="seg" id="sort"><button data-sort="harm" aria-pressed="' + (S.sort === "harm") + '">' + esc(t("iss.byHarm")) + '</button><button data-sort="count" aria-pressed="' + (S.sort === "count") + '">' + esc(t("iss.byCount")) + "</button></div></div>" +
+      '<div class="card" style="padding:12px 12px 8px"><div class="list" id="ilist"></div></div>';
+  };
+  var fillIssues = function () {
+    var el = $("#ilist"); if (!el) return;
+    var q = S.q.trim().toLowerCase();
+    var list = D.issues.filter(function (i) {
+      return (S.cat === "all" || i.cat === S.cat) && (!q || (i.t.uz + i.t.ru + i.t.en + i.q.map(function (x) { return x[2]; }).join(" ")).toLowerCase().indexOf(q) > -1);
+    }).sort(function (a, b) { return S.sort === "harm" ? b.score - a.score : b.count - a.count; });
+    el.innerHTML = '<div class="irow ihead"><span class="n">#</span><span>' + esc(t("iss.col.issue")) + '</span><span class="num ccol">' + esc(t("iss.col.msgs")) + '</span><span class="num gcol">' + esc(t("iss.col.growth")) + "</span><span>" + esc(t("iss.col.score")) + '</span><span class="stcol">' + esc(t("iss.col.status")) + "</span></div>" +
+      (list.length ? list.map(function (i, k) { return row(i, k + 1); }).join("") : '<div class="empty">' + esc(t("iss.empty")) + "</div>");
+  };
+
+  V.channels = function () {
+    var tot = {}, sum = 0;
+    D.channels.forEach(function (c) { tot[c] = 0; });
+    D.issues.forEach(function (i) { D.channels.forEach(function (c) { var v = cnt(i) * i.ch[c] / 100; tot[c] += v; sum += v; }); });
+    return '<div class="ph"><div><h1>' + esc(t("chn.h")) + '</h1><p class="muted">' + esc(t("chn.sub")) + '</p></div></div><div class="grid chgrid">' +
+      D.channels.slice().sort(function (a, b) { return tot[b] - tot[a]; }).map(function (c) {
+        var top = D.issues.filter(function (i) { return i.ch[c] >= 10; }).sort(function (a, b) { return b.score * b.ch[c] - a.score * a.ch[c]; }).slice(0, 3).sort(function (a, b) { return b.score - a.score; });
+        return '<div class="card chc"><h3>' + esc(t("ch." + c)) + '</h3><div class="big">' + fmt(Math.round(tot[c])) + '</div><div class="muted sm">' + esc(t("chn.share", { x: Math.round(tot[c] / sum * 100) })) + "</div>" +
+          '<div class="lbl">' + esc(t("chn.top")) + "</div><ol>" + top.map(function (i) { return '<li><button data-open="' + i.id + '"><span class="t">' + esc(title(i)) + '</span><span class="s s-' + lv(i.score) + '">' + i.score + "</span></button></li>"; }).join("") + "</ol></div>";
+      }).join("") + "</div>";
+  };
+
+  V.cbu = function () {
+    var c = D.cbu, top = D.issues.filter(function (i) { return i.ch.cbu > 0; }).sort(function (a, b) { return b.ch.cbu * b.count - a.ch.cbu * a.count; });
+    var sum = top.reduce(function (s, i) { return s + i.ch.cbu * i.count; }, 0);
+    var labels = c.quarters.concat(["2027 Q1"]);
+    return '<div class="ph"><div><h1>' + esc(t("cbu.h")) + '</h1><p class="muted">' + esc(t("cbu.sub")) + "</p></div></div>" +
+      '<div class="grid two" style="margin-top:0"><div class="card"><div class="legend"><span><i style="background:#0f8a5c"></i>' + esc(t("cbu.us")) + '</span><span><i style="background:#9a9a9a"></i>' + esc(t("cbu.mkt")) + "</span></div>" +
+        lineChart([
+          { name: t("cbu.mkt"), color: "#9a9a9a", data: c.market.concat([null]) },
+          { name: t("cbu.us"), color: "#0f8a5c", data: c.bank.concat([null]) },
+          { name: t("cbu.us"), color: "#0f8a5c", dash: true, data: [null, null, null, null, null, c.bank[5], c.forecast] }
+        ], labels, { dec: true, step: 0.5, h: 240, r: 24, aria: t("cbu.h") }) +
+        '<div class="warn">' + ICO.warn + "<span>" + esc(t("cbu.warn")) + '</span></div><div class="good">' + ICO.ok + "<span>" + esc(t("cbu.fix", { a: dec(c.bank[5]), b: dec(c.forecast) })) + '</span></div><p class="note">' + esc(t("cbu.note")) + "</p></div>" +
+      '<div class="card"><h2>' + esc(t("cbu.list")) + '</h2><div class="list compact">' + top.slice(0, 5).map(function (i, k) {
+        return '<button class="irow" data-open="' + i.id + '"><span class="n">' + (k + 1) + '</span><span><span class="t">' + esc(title(i)) + '</span><span class="c">' + esc(t("cbu.share", { x: Math.round(i.ch.cbu * i.count / sum * 100) })) + "</span></span>" + sbar(i.score) + "</button>";
+      }).join("") + "</div></div></div>";
+  };
+
+  /* ---------- issue drawer ---------- */
+  var drawer = $("#drawer"), scrim = $("#scrim"), lastFocus = null;
+  var stars = function (n) { return n ? '<span class="stars" aria-label="' + n + '/5">' + "★★★★★".slice(0, n) + '<span style="color:#ddd">' + "★★★★★".slice(n) + "</span></span>" : ""; };
+  var openIssue = function (id) {
+    var i = byId(id); if (!i) return;
+    if (!S.open) lastFocus = document.activeElement;
+    S.open = id;
+    var order = byHarm(), k = order.indexOf(i), C = 2 * Math.PI * 36;
+    var ringColor = { hi: "#e0385a", mid: "#f0a020", lo: "#b9b9b2" }[lv(i.score)];
+    drawer.innerHTML =
+      '<div class="dh"><button class="ib" data-nav="-1" aria-label="' + esc(t("det.prev")) + '"' + (k === 0 ? " disabled" : "") + ">" + ICO.up + '</button><button class="ib" data-nav="1" aria-label="' + esc(t("det.next")) + '"' + (k === order.length - 1 ? " disabled" : "") + ">" + ICO.down + '</button><span class="sp muted sm">' + (k + 1) + " / " + order.length + '</span><button class="ib" id="dClose" aria-label="' + esc(t("det.close")) + '">' + ICO.x + "</button></div>" +
+      '<div class="db"><div><h1 class="dtitle" id="dTitle">' + esc(title(i)) + '</h1><div class="meta"><span>' + esc(t("cat." + i.cat)) + "</span><span>" + fmt(cnt(i)) + " " + esc(t("msgs")) + " · " + esc(t("perLong." + S.period)) + "</span><span>" + esc(t("det.since")) + ": " + i.since.split("-").reverse().join(".") + "</span>" + (i.ver !== "—" ? "<span>" + esc(t("det.ver")) + ": " + i.ver + "</span>" : "") + "</div></div>" +
+        '<div><h2>' + esc(t("det.why")) + '</h2><div class="scorebox"><div class="ring" aria-label="' + esc(t("score")) + ": " + i.score + '"><svg viewBox="0 0 84 84"><circle cx="42" cy="42" r="36" stroke="#e8e8e3" stroke-width="8"/><circle cx="42" cy="42" r="36" stroke="' + ringColor + '" stroke-width="8" stroke-dasharray="' + (C * i.score / 100) + " " + C + '"/></svg><b>' + i.score + "</b></div>" +
+          '<div class="facts"><div><b>' + esc(t("det.f1")) + "</b>" + esc(t("det.f1t", { x: dec(i.stars) })) + "</div><div><b>" + esc(t("det.f2")) + "</b>" + esc(t("det.f2t", { x: i.helpful })) + "</div><div><b>" + esc(t("det.f3")) + "</b>" + esc(t("det.f3t", { x: sign(i.growth) })) + "</div></div></div></div>" +
+        '<div class="actions"><div><label for="dSt">' + esc(t("det.status")) + '</label><select id="dSt">' + ["new", "work", "done"].map(function (s) { return '<option value="' + s + '"' + (i.status === s ? " selected" : "") + ">" + esc(t("st." + s)) + "</option>"; }).join("") + '</select></div><div><label for="dTeam">' + esc(t("det.owner")) + '</label><select id="dTeam">' + Object.keys(I18N.uz.team).map(function (s) { return '<option value="' + s + '"' + (i.team === s ? " selected" : "") + ">" + esc(t("team." + s)) + "</option>"; }).join("") + "</select></div></div>" +
+        '<div><h2>' + esc(t("det.quotes")) + ' <span class="muted sm" style="font-weight:400">· ' + esc(t("det.orig")) + "</span></h2>" + i.q.map(function (x) { return '<div class="quote"><p>' + esc(x[2]) + "</p><small>" + esc(t("ch." + x[0])) + " " + stars(x[1]) + "</small></div>"; }).join("") + "</div>" +
+        '<div><h2>' + esc(t("det.trend")) + "</h2>" + lineChart([{ name: "", color: ringColor === "#b9b9b2" ? "#555" : ringColor, area: true, data: i.wk }], weekLabels(), { every: 2, aria: t("det.trend") }) + "</div>" +
+        '<div><h2>' + esc(t("det.channels")) + "</h2>" + hbars(i.ch) + "</div>" +
+        '<div><button class="btn" id="dSend">' + esc(t("det.send")) + "</button></div></div>";
+    drawer.hidden = false; scrim.hidden = false; document.body.style.overflow = "hidden";
+    drawer.scrollTop = 0;
+    $("#dClose").focus();
+    if (location.hash !== "#issue/" + id) history.replaceState(null, "", "#issue/" + id);
+  };
+  var closeIssue = function () {
+    if (!S.open) return;
+    S.open = null; drawer.hidden = true; scrim.hidden = true; document.body.style.overflow = ""; hideTip();
+    history.replaceState(null, "", "#" + S.route);
+    if (lastFocus && document.contains(lastFocus)) lastFocus.focus();
+  };
+  drawer.addEventListener("click", function (e) {
+    if (e.target.closest("#dClose")) return closeIssue();
+    var n = e.target.closest("[data-nav]");
+    if (n) { var o = byHarm(), k = o.indexOf(byId(S.open)) + (+n.dataset.nav); if (o[k]) openIssue(o[k].id); return; }
+    if (e.target.closest("#dSend")) toast(t("det.sent"));
+  });
+  drawer.addEventListener("change", function (e) {
+    var i = byId(S.open); if (!i) return;
+    if (e.target.id === "dSt") i.status = e.target.value;
+    if (e.target.id === "dTeam") i.team = e.target.value;
+    persist(); toast(t("det.saved")); render(true);
+  });
+  scrim.addEventListener("click", closeIssue);
+  document.addEventListener("keydown", function (e) {
+    if (!S.open) return;
+    if (e.key === "Escape") closeIssue();
+    if (e.key === "Tab") { // keep focus inside the drawer
+      var f = drawer.querySelectorAll("button:not([disabled]),select"), a = f[0], z = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); }
+      else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
+    }
+  });
+
+  var tt; var toast = function (m) { var el = $("#toast"); el.textContent = m; el.classList.add("on"); clearTimeout(tt); tt = setTimeout(function () { el.classList.remove("on"); }, 3200); };
+
+  /* ---------- shell ---------- */
+  var view = $("#view");
+  var render = function (keepDrawer) {
+    view.innerHTML = V[S.route]();
+    fillIssues();
+    document.querySelectorAll("#snav a").forEach(function (a) { if (a.dataset.r === S.route) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+    if (S.open && !keepDrawer) openIssue(S.open);
+  };
+  var paintStatic = function () {
+    document.documentElement.lang = S.lang;
+    document.title = t("title");
+    document.querySelectorAll("[data-k]").forEach(function (el) { if (el.dataset.attr) el.setAttribute(el.dataset.attr, t(el.dataset.k)); else el.textContent = t(el.dataset.k); });
+    $("#period").innerHTML = ["week", "month", "quarter"].map(function (p) { return '<button data-p="' + p + '" aria-pressed="' + (S.period === p) + '">' + esc(t("per." + p)) + "</button>"; }).join("");
+    document.querySelectorAll("#langs button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.lang === S.lang)); });
+  };
+  var route = function () {
+    var h = location.hash.replace("#", "") || "home";
+    if (h.indexOf("issue/") === 0) { if (!S.route || !V[S.route]) S.route = "issues"; render(true); openIssue(h.split("/")[1]); return; }
+    if (!V[h]) h = "home";
+    var changed = S.route !== h; S.route = h;
+    if (S.open) { S.open = null; drawer.hidden = true; scrim.hidden = true; document.body.style.overflow = ""; }
+    render(); if (changed) { window.scrollTo(0, 0); view.focus({ preventScroll: true }); }
+  };
+  window.addEventListener("hashchange", route);
+
+  document.addEventListener("click", function (e) {
+    var o = e.target.closest("[data-open]"); if (o) { openIssue(o.dataset.open); return; }
+    var p = e.target.closest("#period button"); if (p) { S.period = p.dataset.p; paintStatic(); render(); return; }
+    var l = e.target.closest("#langs button"); if (l) { S.lang = l.dataset.lang; try { localStorage.setItem("tasir-lang", S.lang); } catch (er) {} paintStatic(); render(); return; }
+    var c = e.target.closest("[data-cat]"); if (c) { S.cat = c.dataset.cat; document.querySelectorAll("[data-cat]").forEach(function (b) { b.setAttribute("aria-pressed", String(b === c)); }); fillIssues(); return; }
+    var s = e.target.closest("[data-sort]"); if (s) { S.sort = s.dataset.sort; document.querySelectorAll("[data-sort]").forEach(function (b) { b.setAttribute("aria-pressed", String(b === s)); }); fillIssues(); return; }
+  });
+  document.addEventListener("input", function (e) { if (e.target.id === "q") { S.q = e.target.value; fillIssues(); } });
+
+  // language: ?lang=, then the site's saved choice, then browser
+  var q = new URLSearchParams(location.search).get("lang"), sv = null;
+  try { sv = localStorage.getItem("tasir-lang"); } catch (e) {}
+  var nl = (navigator.language || "").slice(0, 2);
+  S.lang = LANGS.indexOf(q) > -1 ? q : LANGS.indexOf(sv) > -1 ? sv : nl === "ru" ? "ru" : nl === "en" ? "en" : "uz";
+
+  if (!store("tasir-demo-hint")) { $("#hint").hidden = false; }
+  $("#hintOk").addEventListener("click", function () { $("#hint").hidden = true; store("tasir-demo-hint", 1); });
+
+  paintStatic(); S.route = ""; route();
+  document.documentElement.classList.remove("i18n-wait");
+})();

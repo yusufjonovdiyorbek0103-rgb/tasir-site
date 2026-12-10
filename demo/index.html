@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="uz" class="i18n-wait">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tasir paneli (namuna)</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="demo.css?v=1">
+</head>
+<body>
+<aside class="side" aria-label="Menu">
+  <a class="logo" href="../" data-k="back" data-attr="title"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>Tasir</a>
+  <div class="bank"><span class="bava" aria-hidden="true">D</span><span><b data-k="bank"></b><small data-k="sample"></small></span></div>
+  <nav class="snav" id="snav">
+    <a href="#home" data-r="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg><span data-k="nav.home"></span></a>
+    <a href="#issues" data-r="issues"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h11M4 18h6"/></svg><span data-k="nav.issues"></span></a>
+    <a href="#channels" data-r="channels"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19V9M12 19V5M19 19v-7"/></svg><span data-k="nav.channels"></span></a>
+    <a href="#cbu" data-r="cbu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10l9-5 9 5M5 10v8M10 10v8M14 10v8M19 10v8M3 20h18"/></svg><span data-k="nav.cbu"></span></a>
+  </nav>
+  <a class="sback" href="../"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span data-k="back"></span></a>
+</aside>
+
+<div class="main">
+  <header class="top">
+    <a class="logo mlogo" href="../"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>Tasir</a>
+    <span class="tag" data-k="sample"></span>
+    <div class="seg" id="period" role="group"></div>
+    <div class="seg langs" id="langs" role="group" aria-label="Til / Язык / Language">
+      <button data-lang="uz">UZ</button><button data-lang="ru">RU</button><button data-lang="en">EN</button>
+    </div>
+  </header>
+  <div class="hint" id="hint" hidden><span data-k="hint"></span><button id="hintOk" data-k="hintOk"></button></div>
+  <main id="view" tabindex="-1"></main>
+</div>
+
+<div class="scrim" id="scrim" hidden></div>
+<section class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="dTitle" hidden></section>
+<div class="tip" id="tip" role="tooltip" hidden></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="data.js?v=1"></script>
+<script src="i18n.js?v=1"></script>
+<script src="demo.js?v=1"></script>
+</body>
+</html>

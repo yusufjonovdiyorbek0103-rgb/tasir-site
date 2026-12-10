@@ -242,3 +242,4 @@ p{margin:0}
   .reveal,.bar i,.meter .track i{transition:none}
   .js .reveal.pre{opacity:1;transform:none}
 }
+.dopen{display:flex;justify-content:center;margin-top:28px}
