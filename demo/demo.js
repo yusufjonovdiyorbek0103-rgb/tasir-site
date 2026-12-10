@@ -37,7 +37,9 @@
     down: '<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>',
     warn: '<svg viewBox="0 0 24 24"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg>',
     ok: '<svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>',
-    arrow: '<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'
+    arrow: '<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+    lock: '<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>',
+    dl: '<svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>'
   };
 
   /* ---------- small parts ---------- */
@@ -72,7 +74,7 @@
       var v = lo + (hi - lo) * k / ticks, yy = y(v);
       g += '<line class="gl" x1="' + L + '" x2="' + (W - R) + '" y1="' + yy + '" y2="' + yy + '"/><text class="ax" x="' + (L - 8) + '" y="' + (yy + 4) + '" text-anchor="end">' + (opt.dec ? dec(v) : fmt(Math.round(v))) + "</text>";
     }
-    labels.forEach(function (lb, k) { if (opt.every && k % opt.every && k !== labels.length - 1) return; g += '<text class="ax" x="' + x(k) + '" y="' + (H - 6) + '" text-anchor="' + (k === 0 ? "start" : k === labels.length - 1 ? "end" : "middle") + '">' + esc(lb) + "</text>"; });
+    labels.forEach(function (lb, k) { if (opt.every && ((k % opt.every && k !== labels.length - 1) || (k === labels.length - 2))) return; g += '<text class="ax" x="' + x(k) + '" y="' + (H - 6) + '" text-anchor="' + (k === 0 ? "start" : k === labels.length - 1 ? "end" : "middle") + '">' + esc(lb) + "</text>"; });
     series.forEach(function (s) {
       var pts = s.data.map(function (v, k) { return v == null ? null : [x(k), y(v)]; }).filter(Boolean);
       var d = pts.map(function (p, k) { return (k ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1); }).join("");
@@ -82,6 +84,7 @@
       g += '<circle cx="' + lp[0] + '" cy="' + lp[1] + '" r="4.5" fill="' + s.color + '" stroke="#fff" stroke-width="2"/>';
       if (s.label) g += '<text class="ax" x="' + (lp[0] + 8) + '" y="' + (lp[1] + 4) + '" style="fill:#111;font-weight:600">' + esc(s.label) + "</text>";
     });
+    if (opt.mark) { var mx = x(opt.mark.k); g += '<line x1="' + mx + '" x2="' + mx + '" y1="' + T + '" y2="' + (H - B) + '" stroke="#0f8a5c" stroke-width="1.5" stroke-dasharray="3 4"/><text class="ax" x="' + (mx + 6) + '" y="' + (T + 10) + '" style="fill:#0f8a5c;font-weight:600">' + esc(opt.mark.label) + "</text>"; }
     g += '<line class="cross" x1="0" x2="0" y1="' + T + '" y2="' + (H - B) + '" stroke="#111" stroke-width="1" opacity="0"/>';
     labels.forEach(function (lb, k) {
       var w = (W - L - R) / (labels.length - 1);
@@ -171,7 +174,7 @@
     var sum = top.reduce(function (s, i) { return s + i.ch.cbu * i.count; }, 0);
     var labels = c.quarters.concat(["2027 Q1"]);
     return '<div class="ph"><div><h1>' + esc(t("cbu.h")) + '</h1><p class="muted">' + esc(t("cbu.sub")) + "</p></div></div>" +
-      '<div class="grid two" style="margin-top:0"><div class="card"><div class="legend"><span><i style="background:#0f8a5c"></i>' + esc(t("cbu.us")) + '</span><span><i style="background:#9a9a9a"></i>' + esc(t("cbu.mkt")) + "</span></div>" +
+      '<div class="grid two" style="margin-top:0"><div class="card" id="cbuChart"><div class="legend"><span><i style="background:#0f8a5c"></i>' + esc(t("cbu.us")) + '</span><span><i style="background:#9a9a9a"></i>' + esc(t("cbu.mkt")) + "</span></div>" +
         lineChart([
           { name: t("cbu.mkt"), color: "#9a9a9a", data: c.market.concat([null]) },
           { name: t("cbu.us"), color: "#0f8a5c", data: c.bank.concat([null]) },
@@ -182,6 +185,89 @@
         return '<button class="irow" data-open="' + i.id + '"><span class="n">' + (k + 1) + '</span><span><span class="t">' + esc(title(i)) + '</span><span class="c">' + esc(t("cbu.share", { x: Math.round(i.ch.cbu * i.count / sum * 100) })) + "</span></span>" + sbar(i.score) + "</button>";
       }).join("") + "</div></div></div>";
   };
+
+  V.sources = function () {
+    var ex = D.example, ei = byId(ex.issue), tot = {};
+    D.issues.forEach(function (i) { D.channels.forEach(function (c) { tot[c] = (tot[c] || 0) + cnt(i) * i.ch[c] / 100; }); });
+    var steps = t("src.steps");
+    return '<div class="ph"><div><h1>' + esc(t("src.h")) + '</h1><p class="muted">' + esc(t("src.sub")) + "</p></div></div>" +
+      '<div class="card flowcard"><h2>' + esc(t("src.flow")) + '</h2><ol class="flow">' + steps.map(function (st, k) { return '<li><span class="fn">' + (k + 1) + "</span><b>" + esc(st[0]) + "</b><span>" + esc(st[1]) + "</span></li>"; }).join("") + "</ol>" +
+        '<div class="exm"><div><div class="lbl">' + esc(t("src.exIn")) + ' · ' + esc(t("ch.cc")) + '</div><p class="raw">' + esc(ex.raw) + '</p></div><div class="exarr">' + ICO.arrow + '</div><div><div class="lbl">' + esc(t("src.exOut")) + '</div><p class="clean">' + esc(ex.clean) + '</p><dl><dt>' + esc(t("src.exTopic")) + '</dt><dd><button class="link" data-open="' + ei.id + '">' + esc(title(ei)) + '</button></dd><dt>' + esc(t("src.exMood")) + '</dt><dd>' + esc(t("src.exMoodV")) + '</dd><dt>' + esc(t("src.exLang")) + '</dt><dd>' + esc(t("src.lang." + ex.lang)) + "</dd></dl></div></div></div>" +
+      '<div class="grid two"><div class="card"><h2>' + esc(t("nav2.sources")) + '</h2><div class="srcs">' + D.channels.map(function (c) {
+        return '<div class="srow"><span class="dot" aria-hidden="true"></span><div><b>' + esc(t("ch." + c)) + '</b><small>' + esc(t("src.how." + c)) + '</small></div><div class="num"><b>' + fmt(Math.round(tot[c])) + '</b><small>' + esc(t("src.upd", { n: D.sources[c] })) + "</small></div></div>";
+      }).join("") + "</div></div>" +
+      '<div class="card"><h2>' + esc(t("src.langs")) + '</h2><div class="hbars">' + Object.keys(D.langs).map(function (k) { return '<div class="hb wide"><span>' + esc(t("src.lang." + k)) + '</span><span class="tr"><span class="fi" style="width:' + (D.langs[k] / 44 * 100) + '%"></span></span><b>' + D.langs[k] + "%</b></div>"; }).join("") + "</div>" +
+        '<div class="good">' + ICO.lock + "<span>" + esc(t("src.privacy")) + "</span></div></div></div>";
+  };
+
+  V.report = function () {
+    var list = byHarm(), top = list[0], total = D.issues.reduce(function (s, i) { return s + i.count; }, 0);
+    var nWork = D.issues.filter(function (i) { return i.status === "work"; }).length, done = D.issues.filter(function (i) { return i.status === "done"; });
+    var teams = Object.keys(I18N.uz.team);
+    return '<div class="ph"><div><h1>' + esc(t("rep.h")) + '</h1><p class="muted">' + esc(t("rep.sub")) + '</p></div><button class="btn" id="dlRep">' + ICO.dl.replace("<svg", '<svg width="16" height="16"') + esc(t("rep.dl")) + "</button></div>" +
+      '<div class="card"><h2>' + esc(t("rep.sum")) + '</h2><ul class="sum"><li>' + esc(t("rep.s1", { n: fmt(total), g: "+12%" })) + "</li><li>" + esc(t("rep.s2", { t: title(top), s: top.score })) + "</li><li>" + esc(t("rep.s3", { n: nWork, d: done.length })) + "</li></ul></div>" +
+      '<div class="grid two"><div class="card fixedbox"><h2>' + esc(t("rep.fixed")) + "</h2>" + (done.length ? done.map(function (i) {
+        if (i.fixedWk == null) return '<div class="fx"><b>' + esc(title(i)) + '</b><p class="muted sm">' + esc(t("rep.wait")) + "</p></div>";
+        var pre = i.wk.slice(0, i.fixedWk), b = Math.round(pre.reduce(function (s, v) { return s + v; }, 0) / pre.length), a = i.wk[i.wk.length - 1];
+        return '<div class="fx"><b>' + esc(title(i)) + '</b><div class="ba"><div><small>' + esc(t("rep.before")) + "</small><span>" + b + '</span></div><div class="arr">' + ICO.arrow + "</div><div><small>" + esc(t("rep.after")) + "</small><span>" + a + '</span></div><div class="delta down">' + sign(Math.round((a - b) / b * 100)) + '</div></div><p class="muted sm">' + esc(t("rep.perWk")) + "</p>" +
+          lineChart([{ name: "", color: "#555", area: true, data: i.wk }], weekLabels(), { every: 2, h: 170, mark: { k: i.fixedWk, label: t("rep.fixedAt") }, aria: t("rep.fixed") }) + "</div>";
+      }).join("") : '<p class="muted">' + esc(t("rep.none")) + "</p>") + "</div>" +
+      '<div class="card"><h2>' + esc(t("rep.teams")) + '</h2><table class="tt"><thead><tr><th>' + esc(t("rep.tcol.team")) + '</th><th class="num">' + esc(t("rep.tcol.open")) + '</th><th class="num">' + esc(t("rep.tcol.work")) + '</th><th class="num">' + esc(t("rep.tcol.done")) + "</th></tr></thead><tbody>" +
+        teams.map(function (tm) { var c = function (st) { return D.issues.filter(function (i) { return i.team === tm && i.status === st; }).length; }; return "<tr><td>" + esc(t("team." + tm)) + '</td><td class="num">' + c("new") + '</td><td class="num">' + c("work") + '</td><td class="num">' + c("done") + "</td></tr>"; }).join("") +
+      "</tbody></table></div></div>";
+  };
+  document.addEventListener("click", function (e) { if (e.target.closest("#dlRep")) toast(t("rep.dlNote")); });
+
+  /* ---------- guided tour ---------- */
+  var TOUR = [
+    { r: "sources", sel: ".flowcard" }, { r: "home", sel: ".alert" }, { r: "home", sel: ".list.compact" },
+    { r: "home", open: "transfer", sel: ".scorebox" }, { r: "home", open: "transfer", sel: ".quotes" }, { r: "home", open: "transfer", sel: ".actions" },
+    { r: "cbu", sel: "#cbuChart" }, { r: "report", sel: ".fixedbox" }
+  ];
+  var tourK = -1, spot = null, tcard = null;
+  var placeTour = function () {
+    if (tourK < 0) return;
+    var st = TOUR[tourK], el = (st.open ? drawer : view).querySelector(st.sel);
+    if (!el) return;
+    var r = el.getBoundingClientRect(), pad = 8;
+    var sl = Math.max(4, r.left - pad), sr = Math.min(innerWidth - 4, r.right + pad);
+    spot.style.cssText = "top:" + (r.top - pad) + "px;left:" + sl + "px;width:" + (sr - sl) + "px;height:" + (r.height + pad * 2) + "px";
+    var cw = tcard.offsetWidth, ch = tcard.offsetHeight, vw = innerWidth, vh = innerHeight;
+    if (vw < 820) { tcard.style.cssText = "left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom))"; return; }
+    var top = r.bottom + 16 + ch < vh ? r.bottom + 16 : r.top - 16 - ch >= 0 ? r.top - 16 - ch : vh - ch - 16;
+    var left = Math.min(Math.max(16, r.left), vw - cw - 16);
+    tcard.style.cssText = "top:" + top + "px;left:" + left + "px";
+  };
+  var tourStep = function (k) {
+    if (k < 0 || k >= TOUR.length) return endTour();
+    tourK = k; var st = TOUR[k], s = t("tour.steps")[k];
+    if (S.route !== st.r) { S.route = st.r; if (!st.open) closeIssue(); render(true); history.replaceState(null, "", "#" + st.r); }
+    if (st.open) { if (S.open !== st.open) openIssue(st.open); } else closeIssue();
+    tcard.innerHTML = '<div class="tc-n">' + esc(t("tour.of", { a: k + 1, b: TOUR.length })) + '</div><h3 id="tcH">' + esc(s[0]) + "</h3><p>" + esc(s[1]) + '</p><div class="tc-b"><button class="link" data-t="end">' + esc(t("tour.skip")) + '</button><span></span>' + (k ? '<button class="btn ghost" data-t="back">' + esc(t("tour.back")) + "</button>" : "") + '<button class="btn" data-t="next">' + esc(k === TOUR.length - 1 ? t("tour.done") : t("tour.next")) + "</button></div>";
+    var el = (st.open ? drawer : view).querySelector(st.sel);
+    if (el) { el.style.scrollMarginTop = "84px"; el.scrollIntoView({ block: innerWidth < 820 ? "start" : "center" }); }
+    spot.hidden = false; tcard.hidden = false;
+    placeTour(); setTimeout(placeTour, 60);
+    tcard.querySelector("[data-t=next]").focus();
+  };
+  var startTour = function () {
+    if (!spot) {
+      spot = document.createElement("div"); spot.className = "spot"; document.body.appendChild(spot);
+      tcard = document.createElement("div"); tcard.className = "tcard"; tcard.setAttribute("role", "dialog"); tcard.setAttribute("aria-labelledby", "tcH"); document.body.appendChild(tcard);
+      tcard.addEventListener("click", function (e) { var b = e.target.closest("[data-t]"); if (!b) return; var a = b.dataset.t; if (a === "end") endTour(); else tourStep(tourK + (a === "next" ? 1 : -1)); });
+      addEventListener("resize", placeTour); addEventListener("scroll", placeTour, true);
+    }
+    $("#hint").hidden = true; store("tasir-demo-hint", 1);
+    tourStep(0);
+  };
+  var endTour = function () { tourK = -1; if (spot) { spot.hidden = true; tcard.hidden = true; } };
+  document.addEventListener("keydown", function (e) {
+    if (tourK < 0) return;
+    if (e.key === "Escape") { e.stopImmediatePropagation(); endTour(); }
+    if (e.key === "ArrowRight") tourStep(tourK + 1);
+    if (e.key === "ArrowLeft" && tourK) tourStep(tourK - 1);
+  }, true);
+  document.addEventListener("click", function (e) { if (e.target.closest("#tourBtn,#hintTour")) startTour(); });
 
   /* ---------- issue drawer ---------- */
   var drawer = $("#drawer"), scrim = $("#scrim"), lastFocus = null;
@@ -198,7 +284,7 @@
         '<div><h2>' + esc(t("det.why")) + '</h2><div class="scorebox"><div class="ring" aria-label="' + esc(t("score")) + ": " + i.score + '"><svg viewBox="0 0 84 84"><circle cx="42" cy="42" r="36" stroke="#e8e8e3" stroke-width="8"/><circle cx="42" cy="42" r="36" stroke="' + ringColor + '" stroke-width="8" stroke-dasharray="' + (C * i.score / 100) + " " + C + '"/></svg><b>' + i.score + "</b></div>" +
           '<div class="facts"><div><b>' + esc(t("det.f1")) + "</b>" + esc(t("det.f1t", { x: dec(i.stars) })) + "</div><div><b>" + esc(t("det.f2")) + "</b>" + esc(t("det.f2t", { x: i.helpful })) + "</div><div><b>" + esc(t("det.f3")) + "</b>" + esc(t("det.f3t", { x: sign(i.growth) })) + "</div></div></div></div>" +
         '<div class="actions"><div><label for="dSt">' + esc(t("det.status")) + '</label><select id="dSt">' + ["new", "work", "done"].map(function (s) { return '<option value="' + s + '"' + (i.status === s ? " selected" : "") + ">" + esc(t("st." + s)) + "</option>"; }).join("") + '</select></div><div><label for="dTeam">' + esc(t("det.owner")) + '</label><select id="dTeam">' + Object.keys(I18N.uz.team).map(function (s) { return '<option value="' + s + '"' + (i.team === s ? " selected" : "") + ">" + esc(t("team." + s)) + "</option>"; }).join("") + "</select></div></div>" +
-        '<div><h2>' + esc(t("det.quotes")) + ' <span class="muted sm" style="font-weight:400">· ' + esc(t("det.orig")) + "</span></h2>" + i.q.map(function (x) { return '<div class="quote"><p>' + esc(x[2]) + "</p><small>" + esc(t("ch." + x[0])) + " " + stars(x[1]) + "</small></div>"; }).join("") + "</div>" +
+        '<div class="quotes"><h2>' + esc(t("det.quotes")) + ' <span class="muted sm" style="font-weight:400">· ' + esc(t("det.orig")) + "</span></h2>" + i.q.map(function (x) { return '<div class="quote"><p>' + esc(x[2]) + "</p><small>" + esc(t("ch." + x[0])) + " " + stars(x[1]) + "</small></div>"; }).join("") + "</div>" +
         '<div><h2>' + esc(t("det.trend")) + "</h2>" + lineChart([{ name: "", color: ringColor === "#b9b9b2" ? "#555" : ringColor, area: true, data: i.wk }], weekLabels(), { every: 2, aria: t("det.trend") }) + "</div>" +
         '<div><h2>' + esc(t("det.channels")) + "</h2>" + hbars(i.ch) + "</div>" +
         '<div><button class="btn" id="dSend">' + esc(t("det.send")) + "</button></div></div>";
@@ -227,7 +313,7 @@
   });
   scrim.addEventListener("click", closeIssue);
   document.addEventListener("keydown", function (e) {
-    if (!S.open) return;
+    if (!S.open || tourK >= 0) return;
     if (e.key === "Escape") closeIssue();
     if (e.key === "Tab") { // keep focus inside the drawer
       var f = drawer.querySelectorAll("button:not([disabled]),select"), a = f[0], z = f[f.length - 1];
@@ -261,12 +347,12 @@
     if (S.open) { S.open = null; drawer.hidden = true; scrim.hidden = true; document.body.style.overflow = ""; }
     render(); if (changed) { window.scrollTo(0, 0); view.focus({ preventScroll: true }); }
   };
-  window.addEventListener("hashchange", route);
+  window.addEventListener("hashchange", function () { endTour(); route(); });
 
   document.addEventListener("click", function (e) {
     var o = e.target.closest("[data-open]"); if (o) { openIssue(o.dataset.open); return; }
     var p = e.target.closest("#period button"); if (p) { S.period = p.dataset.p; paintStatic(); render(); return; }
-    var l = e.target.closest("#langs button"); if (l) { S.lang = l.dataset.lang; try { localStorage.setItem("tasir-lang", S.lang); } catch (er) {} paintStatic(); render(); return; }
+    var l = e.target.closest("#langs button"); if (l) { S.lang = l.dataset.lang; try { localStorage.setItem("tasir-lang", S.lang); } catch (er) {} paintStatic(); render(); if (tourK >= 0) tourStep(tourK); return; }
     var c = e.target.closest("[data-cat]"); if (c) { S.cat = c.dataset.cat; document.querySelectorAll("[data-cat]").forEach(function (b) { b.setAttribute("aria-pressed", String(b === c)); }); fillIssues(); return; }
     var s = e.target.closest("[data-sort]"); if (s) { S.sort = s.dataset.sort; document.querySelectorAll("[data-sort]").forEach(function (b) { b.setAttribute("aria-pressed", String(b === s)); }); fillIssues(); return; }
   });

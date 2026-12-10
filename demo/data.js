@@ -5,6 +5,9 @@ window.TASIR_DEMO = {
   // 100 ming mijozga murojaatlar, oxirgi 6 chorak (namuna)
   cbu: { quarters: ["2025 Q3", "2025 Q4", "2026 Q1", "2026 Q2", "2026 Q3", "2026 Q4"], bank: [1.4, 1.5, 1.5, 1.7, 1.8, 2.1], market: [1.6, 1.6, 1.5, 1.5, 1.5, 1.4], forecast: 1.5 },
   rating: { now: 4.1, prev: 4.3 },
+  sources: { gp: 12, as: 12, tg: 3, cc: 38, cbu: 52 },
+  langs: { lat: 44, ru: 31, cyr: 17, mix: 8 },
+  example: { raw: "Пул ечилди лекин ўтказма бормади!!! 3 кундан бери кутяпман, +998 90 412 37 12 рақамимга қўнғироқ қилинг", clean: "Pul yechildi lekin o‘tkazma bormadi!!! 3 kundan beri kutyapman, +998 90 *** ** ** raqamimga qo‘ng‘iroq qiling", issue: "transfer", lang: "cyr" },
   issues: [
     { id: "transfer", cat: "transfers", score: 87, count: 412, growth: 38, stars: 1.6, helpful: 34, team: "daily", status: "new", since: "2026-11-24", ver: "5.2.0",
       t: { uz: "Pul yechildi, lekin o‘tkazma bormadi", ru: "Деньги списали, а перевод не дошёл", en: "Money debited, transfer never arrived" },
@@ -52,9 +55,9 @@ window.TASIR_DEMO = {
       ch: { gp: 10, as: 70, tg: 15, cc: 5, cbu: 0 }, wk: [80, 85, 82, 88, 90, 92, 93, 96],
       q: [["as", 2, "Face ID har safar xato beradi, parolni qo‘lda yozaman"],
           ["as", 2, "Face ID не работает после обновления iOS"]] },
-    { id: "fx", cat: "transfers", score: 24, count: 61, growth: -8, stars: 1.0, helpful: 9, team: "daily", status: "done", since: "2026-08-12", ver: "—",
+    { id: "fx", cat: "transfers", score: 18, count: 31, growth: -11, stars: 1.0, helpful: 9, team: "daily", status: "done", since: "2026-08-12", ver: "—", fixedWk: 3,
       t: { uz: "Ilovadagi valyuta kursi boshqacha", ru: "Курс в приложении не совпадает", en: "Exchange rate in app doesn’t match" },
-      ch: { gp: 30, as: 10, tg: 40, cc: 15, cbu: 5 }, wk: [90, 85, 80, 77, 72, 70, 66, 61],
+      ch: { gp: 30, as: 10, tg: 40, cc: 15, cbu: 5 }, wk: [92, 95, 90, 64, 48, 40, 35, 31],
       q: [["tg", 0, "Kurs ilovada boshqa, pul yechilganda boshqa chiqdi"],
           ["gp", 2, "Курс в приложении не совпадает с курсом при списании"]] },
     { id: "font", cat: "app", score: 12, count: 120, growth: 0, stars: 0.2, helpful: 6, team: "app", status: "new", since: "2026-07-01", ver: "5.0.0",

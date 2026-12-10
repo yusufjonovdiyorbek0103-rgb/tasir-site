@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="demo.css?v=1">
+<link rel="stylesheet" href="demo.css?v=2">
 </head>
 <body>
 <aside class="side" aria-label="Menu">
@@ -20,6 +20,8 @@
     <a href="#issues" data-r="issues"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h11M4 18h6"/></svg><span data-k="nav.issues"></span></a>
     <a href="#channels" data-r="channels"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19V9M12 19V5M19 19v-7"/></svg><span data-k="nav.channels"></span></a>
     <a href="#cbu" data-r="cbu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10l9-5 9 5M5 10v8M10 10v8M14 10v8M19 10v8M3 20h18"/></svg><span data-k="nav.cbu"></span></a>
+    <a href="#report" data-r="report"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg><span data-k="nav2.report"></span></a>
+    <a href="#sources" data-r="sources"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg><span data-k="nav2.sources"></span></a>
   </nav>
   <a class="sback" href="../"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span data-k="back"></span></a>
 </aside>
@@ -28,12 +30,13 @@
   <header class="top">
     <a class="logo mlogo" href="../"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>Tasir</a>
     <span class="tag" data-k="sample"></span>
+    <button class="tourb" id="tourBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg><span data-k="tourBtn"></span></button>
     <div class="seg" id="period" role="group"></div>
     <div class="seg langs" id="langs" role="group" aria-label="Til / Язык / Language">
       <button data-lang="uz">UZ</button><button data-lang="ru">RU</button><button data-lang="en">EN</button>
     </div>
   </header>
-  <div class="hint" id="hint" hidden><span data-k="hint"></span><button id="hintOk" data-k="hintOk"></button></div>
+  <div class="hint" id="hint" hidden><span data-k="hint"></span><span class="hb2"><button id="hintTour" data-k="hintTour"></button><button id="hintOk" class="ghost" data-k="hintOk"></button></span></div>
   <main id="view" tabindex="-1"></main>
 </div>
 
@@ -42,8 +45,8 @@
 <div class="tip" id="tip" role="tooltip" hidden></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="data.js?v=1"></script>
-<script src="i18n.js?v=1"></script>
-<script src="demo.js?v=1"></script>
+<script src="data.js?v=2"></script>
+<script src="i18n.js?v=2"></script>
+<script src="demo.js?v=2"></script>
 </body>
 </html>

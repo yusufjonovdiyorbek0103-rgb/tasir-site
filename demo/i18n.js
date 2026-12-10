@@ -76,3 +76,71 @@ window.TASIR_DEMO_I18N = {
       list: "Issues that reach the Central Bank most", share: "{x}% of complaints", note: "Forecast based on sample data." }
   }
 };
+
+// Qo'shimcha: tur, manbalar, hisobot
+(function (L) {
+  var add = function (lang, o) { Object.keys(o).forEach(function (k) { L[lang][k] = o[k]; }); };
+  add("uz", {
+    nav2: { sources: "Manbalar", report: "Hisobot" },
+    tourBtn: "Qisqa tur", hintTour: "Turni boshlash",
+    tour: { next: "Keyingi", back: "Orqaga", done: "Tugatish", skip: "Yopish", of: "{a} / {b}", steps: [
+      ["Hammasi bitta joyda", "Tasir ilova sharhlari, Telegram, call-markaz va Markaziy bankka kelgan murojaatlarni o‘zi yig‘adi. O‘zbekcha (lotin va kirill) va ruscha xabarlarni birdek tushunadi."],
+      ["Yangi xavf haqida darhol xabar beradi", "Biror muammo keskin o‘ssa, panel ochilishi bilan shu ogohlantirish chiqadi."],
+      ["Birinchi navbatda nimani tuzatish kerak", "Muammolar xabarlar soniga qarab emas, bankka keltirayotgan zarariga qarab saralanadi."],
+      ["Nega aynan shu muammo", "Zarar bahosining sabablari oddiy tilda yozilgan: reyting qanchaga tushyapti, boshqalar qo‘llab-quvvatlayaptimi, qanchalik tez o‘syapti."],
+      ["Mijoz nima yozgan", "Xabarlar asl holida turadi. Telefon va karta raqamlari avtomatik yashiriladi."],
+      ["Mas’ulni belgilang", "Muammoni kerakli jamoaga biriktirib, holatini kuzatib borasiz."],
+      ["Markaziy bank reytingi", "Qaysi muammolar Markaziy bankka yetib borayotganini va ular tuzatilsa reyting qanchaga yaxshilanishini ko‘rasiz."],
+      ["Natijani o‘lchaydi", "Tuzatilgan muammo bo‘yicha shikoyatlar haqiqatan kamaydimi, hisobotda ko‘rinib turadi."]] },
+    src: { h: "Manbalar", sub: "Tasir qayerdan ma’lumot oladi va uni qanday ishlaydi.", on: "Ulangan", upd: "{n} daqiqa oldin yangilandi", how: { gp: "Ochiq sharhlar, avtomatik", as: "Ochiq sharhlar, avtomatik", tg: "Bank kanali va guruhlari", cc: "Operator yozuvlari, kunlik eksport", cbu: "Murojaatlar reestri, haftalik eksport" },
+      flow: "Xabar bilan nima sodir bo‘ladi", steps: [["Yig‘adi", "5 ta kanaldan xabarlar bir joyga tushadi"], ["Tozalaydi", "Kirill lotinga o‘giriladi, shaxsiy ma’lumot yashiriladi"], ["Tushunadi", "Har bir xabar mavzuga ajratiladi: o‘tkazma, karta, ilova…"], ["Baholaydi", "Har bir muammoga 0–100 zarar bahosi beriladi"]],
+      ex: "Bitta xabar misolida", exIn: "Kelgan xabar", exOut: "Tasir nima tushundi", exTopic: "Muammo", exMood: "Kayfiyat", exMoodV: "Juda norozi, ketish xavfi bor", exLang: "Til",
+      langs: "Xabarlar qaysi tilda yozilgan", lang: { lat: "O‘zbekcha (lotin)", ru: "Ruscha", cyr: "O‘zbekcha (kirill)", mix: "Aralash" }, privacy: "Ma’lumotlar bank serverida qoladi, telefon va karta raqamlari tahlildan oldin yashiriladi." },
+    rep: { h: "Haftalik hisobot", sub: "Rahbariyat uchun bir sahifalik xulosa.", dl: "PDF yuklab olish", dlNote: "Namunada fayl yuklanmaydi. Haqiqiy panelda hisobot PDF va e’mail orqali keladi.",
+      sum: "Qisqacha", s1: "Yangi xabarlar: {n} ({g} o‘tgan haftaga nisbatan).", s2: "Eng katta xavf: «{t}», zarar bahosi {s}.", s3: "{n} ta muammo ustida ishlanmoqda, {d} tasi tuzatildi.",
+      fixed: "Tuzatilgan muammolar natijasi", before: "Tuzatishdan oldin", after: "Hozir", perWk: "haftasiga xabar", fixedAt: "Tuzatildi", none: "Hali tuzatilgan muammo yo‘q.", wait: "Yaqinda tuzatildi: natija 2 haftada ko‘rinadi.",
+      teams: "Jamoalar bo‘yicha", tcol: { team: "Jamoa", open: "Yangi", work: "Ishlanmoqda", done: "Tuzatildi" } }
+  });
+  add("ru", {
+    nav2: { sources: "Источники", report: "Отчёт" },
+    tourBtn: "Короткий тур", hintTour: "Начать тур",
+    tour: { next: "Далее", back: "Назад", done: "Готово", skip: "Закрыть", of: "{a} / {b}", steps: [
+      ["Всё в одном месте", "Tasir сам собирает отзывы в приложении, Telegram, записи колл-центра и обращения в Центробанк. Одинаково понимает узбекский (латиница и кириллица) и русский."],
+      ["Сразу сообщает о новом риске", "Если проблема резко растёт, при открытии панели появляется это предупреждение."],
+      ["Что исправлять первым", "Проблемы отсортированы не по числу сообщений, а по ущербу для банка."],
+      ["Почему именно эта проблема", "Причины оценки написаны простыми словами: насколько падает рейтинг, поддерживают ли другие, как быстро растёт."],
+      ["Что написал клиент", "Сообщения показаны как есть. Номера телефонов и карт скрываются автоматически."],
+      ["Назначьте ответственного", "Закрепите проблему за командой и следите за статусом."],
+      ["Рейтинг Центробанка", "Видно, какие проблемы доходят до Центробанка и насколько улучшится рейтинг, если их исправить."],
+      ["Измеряет результат", "В отчёте видно, действительно ли жалоб стало меньше после исправления."]] },
+    src: { h: "Источники", sub: "Откуда Tasir берёт данные и как их обрабатывает.", on: "Подключено", upd: "обновлено {n} мин назад", how: { gp: "Открытые отзывы, автоматически", as: "Открытые отзывы, автоматически", tg: "Канал и группы банка", cc: "Записи операторов, ежедневная выгрузка", cbu: "Реестр обращений, еженедельная выгрузка" },
+      flow: "Что происходит с сообщением", steps: [["Собирает", "Сообщения из 5 каналов попадают в одно место"], ["Очищает", "Кириллица переводится в латиницу, личные данные скрываются"], ["Понимает", "Каждое сообщение относится к теме: перевод, карта, приложение…"], ["Оценивает", "Каждой проблеме ставится оценка ущерба 0–100"]],
+      ex: "На примере одного сообщения", exIn: "Входящее сообщение", exOut: "Что понял Tasir", exTopic: "Проблема", exMood: "Настроение", exMoodV: "Очень недоволен, риск ухода", exLang: "Язык",
+      langs: "На каком языке пишут", lang: { lat: "Узбекский (латиница)", ru: "Русский", cyr: "Узбекский (кириллица)", mix: "Смешанный" }, privacy: "Данные остаются на сервере банка, номера телефонов и карт скрываются до анализа." },
+    rep: { h: "Еженедельный отчёт", sub: "Сводка на одну страницу для руководства.", dl: "Скачать PDF", dlNote: "В примере файл не скачивается. В настоящей панели отчёт приходит в PDF и по e-mail.",
+      sum: "Коротко", s1: "Новых сообщений: {n} ({g} к прошлой неделе).", s2: "Главный риск: «{t}», оценка ущерба {s}.", s3: "В работе {n} проблемы, исправлено {d}.",
+      fixed: "Результат исправленных проблем", before: "До исправления", after: "Сейчас", perWk: "сообщ. в неделю", fixedAt: "Исправлено", none: "Исправленных проблем пока нет.", wait: "Исправлено недавно: результат будет виден через 2 недели.",
+      teams: "По командам", tcol: { team: "Команда", open: "Новые", work: "В работе", done: "Исправлено" } }
+  });
+  add("en", {
+    nav2: { sources: "Sources", report: "Report" },
+    tourBtn: "Quick tour", hintTour: "Start the tour",
+    tour: { next: "Next", back: "Back", done: "Finish", skip: "Close", of: "{a} / {b}", steps: [
+      ["Everything in one place", "Tasir collects app reviews, Telegram, call-centre notes and Central Bank complaints by itself. It reads Uzbek (Latin and Cyrillic) and Russian equally well."],
+      ["Flags new risks right away", "When an issue grows sharply, this alert is the first thing you see."],
+      ["What to fix first", "Issues are sorted by the damage they do to the bank, not by how many messages they get."],
+      ["Why this issue", "The reasons behind the score are in plain words: how far the rating drops, whether others back it, how fast it grows."],
+      ["What the customer wrote", "Messages are shown as written. Phone and card numbers are hidden automatically."],
+      ["Assign an owner", "Give the issue to the right team and follow its status."],
+      ["Central Bank ranking", "See which issues reach the Central Bank and how much the ranking improves if you fix them."],
+      ["Measures the result", "The report shows whether complaints really dropped after a fix."]] },
+    src: { h: "Sources", sub: "Where Tasir gets its data and what it does with it.", on: "Connected", upd: "updated {n} min ago", how: { gp: "Public reviews, automatic", as: "Public reviews, automatic", tg: "Bank channel and groups", cc: "Operator notes, daily export", cbu: "Complaint register, weekly export" },
+      flow: "What happens to a message", steps: [["Collects", "Messages from 5 channels land in one place"], ["Cleans", "Cyrillic is converted to Latin, personal data is hidden"], ["Understands", "Each message gets a topic: transfer, card, app…"], ["Scores", "Each issue gets a 0–100 damage score"]],
+      ex: "One message, step by step", exIn: "Incoming message", exOut: "What Tasir understood", exTopic: "Issue", exMood: "Mood", exMoodV: "Very unhappy, may leave", exLang: "Language",
+      langs: "Which language people write in", lang: { lat: "Uzbek (Latin)", ru: "Russian", cyr: "Uzbek (Cyrillic)", mix: "Mixed" }, privacy: "Data stays on the bank’s servers; phone and card numbers are hidden before analysis." },
+    rep: { h: "Weekly report", sub: "A one-page summary for management.", dl: "Download PDF", dlNote: "Nothing downloads in the sample. In the real dashboard the report comes as a PDF and by e-mail.",
+      sum: "In short", s1: "New messages: {n} ({g} vs last week).", s2: "Biggest risk: “{t}”, damage score {s}.", s3: "{n} issues in progress, {d} fixed.",
+      fixed: "Results of fixed issues", before: "Before the fix", after: "Now", perWk: "msgs per week", fixedAt: "Fixed", none: "No fixed issues yet.", wait: "Fixed recently: the result shows in 2 weeks.",
+      teams: "By team", tcol: { team: "Team", open: "New", work: "In progress", done: "Fixed" } }
+  });
+})(window.TASIR_DEMO_I18N);
