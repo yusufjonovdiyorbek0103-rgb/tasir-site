@@ -242,3 +242,4 @@ p{margin:0}
   .reveal,.bar i,.meter .track i{transition:none}
   .js .reveal.pre{opacity:1;transform:none}
 }
+.dopen{display:flex;flex-direction:column;align-items:center;text-align:center;margin-top:28px}.dopen .note{max-width:460px}
